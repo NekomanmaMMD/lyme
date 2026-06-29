@@ -128,6 +128,21 @@ ffmpeg.exe は [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) からダウン�
 本ツールは [ffmpeg](https://ffmpeg.org/)（GPLv2+）を使用しています。
 
 ---
+---
+
+## ⚠️ 免責事項
+
+本ソフトウェアは現状のまま提供されます。使用によって生じたいかなる損害についても、作者は責任を負いません。
+
+- 動作環境や設定によっては正常に動作しない場合があります
+- ウイルス対策ソフトによって `start.exe` が誤検知される場合があります
+- 本ツールで作成したコンテンツの著作権・使用権はご自身で管理してください
+- 外部サービス（lrclib.net 等）の利用はそれぞれの利用規約に従ってください
+
+> This software is provided "as is" without warranty of any kind.  
+> The author is not responsible for any damages arising from the use of this software.
+
+---
 
 ## 🙏 謝辞
 
