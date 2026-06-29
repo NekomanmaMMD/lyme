@@ -1,0 +1,87 @@
+================================================================
+ リリックモーション ツールセット
+ License / ライセンス
+================================================================
+
+Copyright (c) 2026 [製作者名]
+
+This software is released under the GNU General Public License
+v3.0 (GPLv3).
+
+このソフトウェアは GNU General Public License v3.0 (GPLv3) の
+下で公開されています。
+
+Full license text / ライセンス全文:
+  https://www.gnu.org/licenses/gpl-3.0.html
+
+Source code / ソースコード:
+  https://github.com/[YOUR_USERNAME]/lyric-motion
+
+----------------------------------------------------------------
+  You are free to:
+  ・Use for any purpose (personal, commercial, educational)
+  ・Study and modify the source code
+  ・Distribute copies
+  ・Distribute modified versions
+
+  Under the following conditions:
+  ・Disclose source code of any distributed version (GPLv3)
+  ・Include this license notice
+  ・State any changes made
+
+  自由に:
+  ・個人・商用・教育目的を問わず使用できます
+  ・ソースコードを研究・改変できます
+  ・コピーを配布できます
+  ・改変版を配布できます
+
+  ただし:
+  ・配布する場合はソースコードを公開してください (GPLv3)
+  ・このライセンス表示を含めてください
+  ・変更点を明記してください
+----------------------------------------------------------------
+
+================================================================
+ Third-Party Software / 使用しているサードパーティソフトウェア
+================================================================
+
+● FFmpeg
+  Copyright (c) 2000-2026 the FFmpeg developers
+  License: GNU General Public License v3.0 (GPLv3)
+  https://ffmpeg.org/
+  https://www.gnu.org/licenses/gpl-3.0.html
+
+  This tool bundles ffmpeg.exe (Windows, 64-bit static build)
+  provided by Gyan Doshi (https://www.gyan.dev/ffmpeg/builds/).
+  FFmpeg is licensed under GPLv3, which is the reason this
+  entire tool is also distributed under GPLv3.
+
+  このツールは Gyan Doshi 氏によるビルド済み ffmpeg.exe を
+  同梱しています。FFmpegがGPLv3であるため、このツール全体も
+  GPLv3で配布されています。
+
+● JSZip
+  Copyright (c) 2009-2016 Stuart Knightley
+  License: MIT License
+  https://stuk.github.io/jszip/
+
+● Python
+  Copyright (c) 2001-2026 Python Software Foundation
+  License: Python Software Foundation License
+  https://www.python.org/psf/license/
+
+================================================================
+ Disclaimer / 免責事項
+================================================================
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND. THE AUTHORS ARE NOT LIABLE FOR ANY DAMAGES ARISING FROM
+THE USE OF THIS SOFTWARE.
+
+このソフトウェアは現状のまま提供されます。製作者はいかなる
+損害についても責任を負いません。
+
+H.264・AACなど特許コーデックの商用利用については、該当する
+特許ライセンスについてご自身でご確認ください。
+
+================================================================

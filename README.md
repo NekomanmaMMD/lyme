@@ -34,14 +34,23 @@
 
 | ファイル | 説明 |
 |---|---|
-| `lyric-motion-editor.html` | メインエディタ（必須） |
+| `build.bat` | ビルドスクリプト（初回に実行） |
+| `launcher.py` | ランチャーのソースコード（GPLv3） |
+| `lyric-motion-editor.html` | メインエディタ |
 | `lrc-maker.html` | LRCファイル作成ツール |
-| `start.exe` | ランチャー（MP4書き出し時に必要） |
-| `ffmpeg.exe` | 動画エンコーダー（GPLv3） |
 | `plugin-sample-1.js` | サンプルプラグイン1 |
 | `plugin-sample-2.js` | サンプルプラグイン2 |
 | `LyME_Manual.pdf` | 動作仕様・セキュリティガイド |
 | `LICENSE.txt` | GPLv3ライセンス |
+
+### 初回セットアップ
+
+1. ZIPを解凍する
+2. `build.bat` をダブルクリック（Pythonが必要・自動で管理者権限を要求）
+3. `dist/` フォルダに `start.exe` と `ffmpeg.exe` が自動生成される
+4. `dist/` フォルダの中身を使用する
+
+> ⚠️ Pythonがインストールされていない場合は [python.org](https://www.python.org/downloads/) からインストールしてください。
 
 ---
 
@@ -56,7 +65,7 @@
 
 ### MP4動画書き出し
 
-1. `start.exe` をダブルクリックして起動
+1. `dist/start.exe` をダブルクリックして起動（初回は `build.bat` を先に実行）
 2. 「ブラウザで開く」をクリック
 3. 背景動画を読み込んで歌詞を設定
 4. 「動画書き出し」からMP4を生成

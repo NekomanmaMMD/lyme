@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LRCメーカー</title>
+<style>
+:root{
+  --bg:#0e0e12; --panel:#16161c; --panel-2:#1c1c24;
+  --line:#2a2a36; --text:#e8e8f0; --muted:#84838d; --muted-2:#4a4a56;
+  --accent:#f4c63d; --accent-dim:rgba(244,198,61,.2);
+  --danger:#e05050; --ok:#4caf7d;
+  --mono:'JetBrains Mono','Fira Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Hiragino Sans','Meiryo',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── ヘッダー ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;height:46px;background:var(--panel);
+  border-bottom:1px solid var(--line);flex-shrink:0;gap:8px;
+}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);}
+.brand .sub{font-size:10px;color:var(--muted);font-weight:400;}
+.header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+button{
+  font-size:12px;padding:5px 12px;border-radius:5px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--text);cursor:pointer;
+  transition:background .1s,border-color .1s;white-space:nowrap;
+}
+button:hover{background:var(--line);}
+button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700;}
+button.primary:hover{background:#ffd55a;}
+button.ghost{background:transparent;border-color:var(--line);}
+button.ghost:hover{background:var(--panel-2);}
+button.danger{background:transparent;border-color:rgba(220,60,60,.4);color:var(--danger);}
+button.danger:hover{background:rgba(220,60,60,.1);}
+button:disabled{opacity:.4;pointer-events:none;}
+input[type=text],input[type=number],textarea{
+  background:var(--panel-2);border:1px solid var(--line);
+  color:var(--text);border-radius:5px;padding:6px 10px;font-size:13px;
+  font-family:inherit;width:100%;
+}
+input[type=text]:focus,input[type=number]:focus,textarea:focus{
+  outline:none;border-color:var(--accent);
+}
+
+/* ── メインレイアウト ── */
+#app{display:flex;flex:1;overflow:hidden;gap:0;}
+
+/* ── 左：メディア＋コントロール ── */
+#left-panel{
+  width:340px;flex-shrink:0;display:flex;flex-direction:column;
+  border-right:1px solid var(--line);background:var(--panel);
+}
+.section{padding:12px 14px;border-bottom:1px solid var(--line);}
+.section-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px;}
+
+/* メディアプレイヤー */
+#media-area{
+  background:#000;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;flex-shrink:0;
+}
+#bg-video{width:100%;height:100%;object-fit:contain;display:none;}
+#media-placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;color:var(--muted-2);font-size:12px;
+}
+#media-placeholder .icon{font-size:32px;}
+
+/* トランスポート */
+#transport{padding:10px 14px;border-bottom:1px solid var(--line);}
+.transport-row{display:flex;align-items:center;gap:8px;}
+.t-btn{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;border-radius:50%;}
+#timecode{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:90px;}
+#seek-bar{flex:1;accent-color:var(--accent);}
+
+/* タップコントロール */
+#tap-section{padding:12px 14px;border-bottom:1px solid var(--line);}
+#tap-status{font-size:12px;color:var(--accent);min-height:18px;font-family:var(--mono);margin-bottom:8px;}
+.tap-btns{display:flex;gap:6px;}
+.tap-btns button{flex:1;}
+#btn-tap{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700;font-size:13px;padding:10px;}
+#btn-tap:hover{background:#ffd55a;}
+#btn-tap.ending{background:#e07020;border-color:#e07020;}
+
+/* lrclib検索 */
+#search-section{padding:12px 14px;border-bottom:1px solid var(--line);}
+.search-row{display:flex;gap:6px;margin-bottom:6px;}
+.search-row input{flex:1;}
+#search-results{max-height:140px;overflow-y:auto;margin-top:6px;}
+.search-item{
+  padding:6px 8px;border-radius:4px;cursor:pointer;font-size:12px;
+  border:1px solid transparent;margin-bottom:3px;line-height:1.5;
+}
+.search-item:hover{background:var(--panel-2);border-color:var(--line);}
+.search-item .si-title{font-weight:600;color:var(--text);}
+.search-item .si-artist{color:var(--muted);font-size:11px;}
+.search-item .si-badge{
+  font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px;
+  background:var(--accent-dim);color:var(--accent);
+}
+
+/* ── 右：歌詞リスト ── */
+#right-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#lyrics-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  background:var(--panel);flex-shrink:0;gap:8px;
+}
+#lyrics-header .left{display:flex;align-items:center;gap:8px;}
+#lyrics-count{font-size:11px;color:var(--muted);}
+#lyrics-list{flex:1;overflow-y:auto;padding:8px;}
+
+/* 歌詞行 */
+.lyric-row{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;
+  border-radius:6px;border:1px solid transparent;margin-bottom:4px;
+  transition:background .1s;
+}
+.lyric-row:hover{background:var(--panel);}
+.lyric-row.active{background:var(--panel-2);border-color:var(--accent-dim);}
+.lyric-row.current{border-color:var(--accent);background:rgba(244,198,61,.06);}
+.lr-time{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  min-width:68px;flex-shrink:0;cursor:pointer;
+}
+.lr-time:hover{color:#ffd55a;text-decoration:underline;}
+.lr-text{flex:1;font-size:14px;}
+.lr-text input{
+  background:transparent;border:none;padding:2px 4px;
+  font-size:14px;border-radius:3px;width:100%;
+}
+.lr-text input:focus{background:var(--panel-2);border:none;outline:1px solid var(--accent-dim);}
+.lr-del{
+  width:22px;height:22px;padding:0;display:flex;align-items:center;justify-content:center;
+  font-size:12px;border-radius:50%;background:transparent;border:1px solid transparent;
+  color:var(--muted-2);flex-shrink:0;
+}
+.lr-del:hover{background:rgba(220,60,60,.1);border-color:rgba(220,60,60,.3);color:var(--danger);}
+
+/* プレイヘッドライン */
+.lr-playhead-marker{
+  height:2px;background:var(--accent);margin:2px 0;border-radius:1px;
+  display:none;
+}
+
+/* 空状態 */
+#empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;color:var(--muted-2);font-size:13px;text-align:center;padding:40px;gap:8px;
+}
+#empty-state .e-icon{font-size:40px;opacity:.4;}
+
+/* lrclib結果なし */
+#search-empty{font-size:12px;color:var(--muted-2);padding:8px 0;text-align:center;display:none;}
+
+/* スクロールバー */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
+
+/* モーダル */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);
+  display:none;align-items:center;justify-content:center;z-index:100;
+}
+.modal-bg.show{display:flex;}
+.modal{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  width:420px;max-width:95vw;
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;
+}
+.modal-body{padding:16px;display:flex;flex-direction:column;gap:12px;}
+.modal-foot{
+  display:flex;justify-content:flex-end;gap:8px;
+  padding:12px 16px;border-top:1px solid var(--line);
+}
+.field label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em;}
+.note{font-size:11px;color:var(--muted-2);line-height:1.6;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="dot"></div>
+    LRCメーカー
+    <span class="sub">タイミング付き歌詞ファイル作成ツール</span>
+  </div>
+  <div class="header-actions">
+    <button class="ghost" id="btn-import-lrc">LRC読み込み</button>
+    <button class="ghost" id="btn-clear" onclick="clearAll()">クリア</button>
+    <button class="primary" id="btn-export">LRC書き出し</button>
+  </div>
+</header>
+
+<div id="app">
+
+  <!-- 左パネル -->
+  <div id="left-panel">
+
+    <!-- メディアエリア -->
+    <div id="media-area">
+      <video id="bg-video" playsinline></video>
+      <audio id="audio-el"></audio>
+      <div id="media-placeholder">
+        <div class="icon">🎵</div>
+        <div>音源または動画を読み込む</div>
+        <button class="primary" id="btn-load-media" style="margin-top:4px;">メディアを読み込む</button>
+      </div>
+    </div>
+
+    <!-- トランスポート -->
+    <div id="transport">
+      <div class="transport-row" style="margin-bottom:6px;">
+        <button class="t-btn" id="btn-play">▶</button>
+        <button class="t-btn" id="btn-stop">■</button>
+        <button class="t-btn" id="btn-loop" title="ループ再生" style="font-size:12px;">⇄</button>
+        <div id="timecode" style="margin-left:4px;">00:00.00</div>
+        <input type="range" id="seek-bar" min="0" max="1000" value="0">
+      </div>
+    </div>
+
+    <!-- タップコントロール -->
+    <div id="tap-section">
+      <div class="section-title">タップでタイミング記録</div>
+      <div id="tap-status">音源を読み込んで再生してください</div>
+      <div class="tap-btns">
+        <button id="btn-tap" disabled>● タップ（開始）</button>
+        <button id="btn-undo" class="ghost" disabled style="max-width:70px;">↩ 戻す</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <button id="btn-add-blank" class="ghost" style="flex:1;font-size:11px;" disabled>＋ 行を追加</button>
+        <button id="btn-set-end" class="ghost" style="flex:1;font-size:11px;" disabled>■ 終了時刻を設定</button>
+      </div>
+      <div class="note" style="margin-top:8px;">
+        ▶ 再生中にタップ → その行の開始時刻を記録して次の行へ進む<br>
+        再生前に歌詞テキストを先に入力しておくと便利です
+      </div>
+    </div>
+
+    <!-- lrclib.net 検索 -->
+    <div id="search-section">
+      <div class="section-title">lrclib.net から歌詞を取得</div>
+      <div class="search-row">
+        <input type="text" id="search-artist" placeholder="アーティスト名">
+      </div>
+      <div class="search-row">
+        <input type="text" id="search-title" placeholder="曲名">
+        <button id="btn-search" class="primary" style="flex-shrink:0;">検索</button>
+      </div>
+      <div id="search-empty">見つかりませんでした</div>
+      <div id="search-results"></div>
+      <div class="note" style="margin-top:6px;">自作曲は登録なし → 手動タップ入力をご利用ください</div>
+    </div>
+
+  </div>
+
+  <!-- 右パネル：歌詞リスト -->
+  <div id="right-panel">
+    <div id="lyrics-header">
+      <div class="left">
+        <span style="font-weight:700;font-size:13px;">歌詞ライン</span>
+        <span id="lyrics-count">0 行</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="ghost" id="btn-add-line" style="font-size:11px;">＋ 行を追加</button>
+        <button class="ghost" id="btn-sort" style="font-size:11px;" onclick="sortByTime()">時刻順に並べ替え</button>
+      </div>
+    </div>
+    <div id="empty-state">
+        <div class="e-icon">🎤</div>
+        <div>右上「＋ 行を追加」で歌詞を入力するか<br>lrclib.netで検索して取得してください</div>
+      </div>
+    <div id="lyrics-list"></div>
+  </div>
+
+</div>
+
+<!-- LRC書き出しモーダル -->
+<div class="modal-bg" id="export-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>LRC書き出し</span>
+      <button class="ghost" style="padding:2px 8px;" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>曲名</label><input type="text" id="exp-title" placeholder="（任意）"></div>
+      <div class="field"><label>アーティスト名</label><input type="text" id="exp-artist" placeholder="（任意）"></div>
+      <div class="field"><label>ファイル名</label><input type="text" id="exp-filename" placeholder="output"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" onclick="closeModal()">キャンセル</button>
+      <button class="primary" onclick="doExport()">ダウンロード</button>
+    </div>
+  </div>
+</div>
+
+<!-- LRC読み込みのinput -->
+<input type="file" id="lrc-file-input" accept=".lrc,.txt" style="display:none;">
+<input type="file" id="media-file-input" accept="audio/*,video/*" style="display:none;">
+
+<script>
+'use strict';
+
+// ── State ──────────────────────────────────────────────
+let lines = [];       // [{id, start, end, text}]
+let idCnt = 1;
+const uid = ()=>'R'+(idCnt++);
+
+let mediaLoaded = false;
+let isVideo = false;
+let tapIndex = 0;     // 次にタップで記録する行インデックス
+let tapAwaitingEnd = false; // 開始タップ済み、終了待ち
+let lastTappedId = null;
+let looping = false;
+
+const videoEl  = document.getElementById('bg-video');
+const audioEl  = document.getElementById('audio-el');
+const seekBar  = document.getElementById('seek-bar');
+const timecode = document.getElementById('timecode');
+const btnPlay  = document.getElementById('btn-play');
+const btnTap   = document.getElementById('btn-tap');
+const btnUndo  = document.getElementById('btn-undo');
+const btnAddBlank = document.getElementById('btn-add-blank');
+const btnSetEnd   = document.getElementById('btn-set-end');
+const tapStatus   = document.getElementById('tap-status');
+
+// 現在時刻を返すユーティリティ
+function currentTime(){
+  return isVideo ? videoEl.currentTime : audioEl.currentTime;
+}
+function duration(){
+  const d = isVideo ? videoEl.duration : audioEl.duration;
+  return isFinite(d) ? d : 0;
+}
+function mediaEl(){ return isVideo ? videoEl : audioEl; }
+
+// ── フォーマット ─────────────────────────────────────
+function fmtLRC(t){
+  const m = Math.floor(t/60);
+  const s = (t%60).toFixed(2).padStart(5,'0');
+  return `${String(m).padStart(2,'0')}:${s}`;
+}
+function fmtDisp(t){
+  const m = Math.floor(t/60);
+  const s = (t%60).toFixed(2).padStart(5,'0');
+  return `${m}:${s}`;
+}
+function parseLRCTime(str){
+  // [mm:ss.xx] or [mm:ss.xxx]
+  const m = str.match(/(\d+):(\d+\.\d+)/);
+  if(!m) return null;
+  return parseInt(m[1])*60 + parseFloat(m[2]);
+}
+
+// ── メディア読み込み ──────────────────────────────────
+document.getElementById('btn-load-media').onclick =
+document.getElementById('media-file-input').onchange === null
+  ? ()=>document.getElementById('media-file-input').click() : null;
+document.getElementById('btn-load-media').onclick = ()=>document.getElementById('media-file-input').click();
+
+document.getElementById('media-file-input').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f);
+  isVideo = f.type.startsWith('video/');
+  if(isVideo){
+    videoEl.src = url; videoEl.style.display='block';
+    audioEl.src = ''; audioEl.removeAttribute('src');
+  } else {
+    audioEl.src = url;
+    videoEl.style.display='none'; videoEl.src='';
+  }
+  document.getElementById('media-placeholder').style.display='none';
+  mediaLoaded = true;
+  seekBar.value = 0;
+  enableTapUI();
+  e.target.value='';
+};
+
+// ── 再生コントロール ──────────────────────────────────
+let rafId = null;
+function tick(){
+  if(!mediaEl().paused){
+    const t = currentTime(), d = duration();
+    timecode.textContent = fmtDisp(t);
+    seekBar.value = d>0 ? Math.round(t/d*1000) : 0;
+    highlightCurrentLine();
+    rafId = requestAnimationFrame(tick);
+  }
+}
+
+btnPlay.onclick = ()=>{
+  if(!mediaLoaded) return;
+  if(mediaEl().paused){
+    mediaEl().play();
+    btnPlay.textContent='❚❚';
+    rafId = requestAnimationFrame(tick);
+  } else {
+    mediaEl().pause();
+    btnPlay.textContent='▶';
+    cancelAnimationFrame(rafId);
+  }
+};
+
+document.getElementById('btn-stop').onclick = ()=>{
+  mediaEl().pause(); mediaEl().currentTime=0;
+  btnPlay.textContent='▶'; cancelAnimationFrame(rafId);
+  timecode.textContent='00:00.00'; seekBar.value=0;
+};
+
+document.getElementById('btn-loop').onclick = function(){
+  looping = !looping;
+  this.style.color = looping ? 'var(--accent)' : '';
+};
+
+mediaEl().onended = videoEl.onended = ()=>{
+  btnPlay.textContent='▶'; cancelAnimationFrame(rafId);
+};
+
+seekBar.oninput = e=>{
+  if(!mediaLoaded) return;
+  const t = parseInt(e.target.value)/1000 * duration();
+  mediaEl().currentTime = t;
+  if(isVideo) videoEl.currentTime = t;
+  timecode.textContent = fmtDisp(t);
+};
+
+// ループ処理（ontimeupdate で実装）
+function onTimeUpdate(){
+  if(looping && !mediaEl().paused){
+    const t = currentTime(), d = duration();
+    if(d>0 && t >= d-0.1){ mediaEl().currentTime=0; }
+  }
+}
+audioEl.ontimeupdate = videoEl.ontimeupdate = onTimeUpdate;
+
+// ── 行のハイライト（再生中の現在行） ──────────────────
+function highlightCurrentLine(){
+  const t = currentTime();
+  document.querySelectorAll('.lyric-row').forEach(row=>{
+    const id = row.dataset.id;
+    const line = lines.find(l=>l.id===id);
+    if(!line) return;
+    const isCurrent = line.start !== null && t >= line.start &&
+      (line.end === null || t < line.end);
+    row.classList.toggle('current', isCurrent);
+  });
+}
+
+// ── タップUI ─────────────────────────────────────────
+function enableTapUI(){
+  btnTap.disabled = false;
+  btnAddBlank.disabled = false;
+  btnSetEnd.disabled = false;
+  updateTapStatus();
+}
+
+function updateTapStatus(){
+  if(!mediaLoaded){ tapStatus.textContent='音源を読み込んで再生してください'; return; }
+  const untimedLines = lines.filter(l=>l.start===null);
+  const nextLine = lines[tapIndex];
+
+  if(tapAwaitingEnd){
+    const line = lines.find(l=>l.id===lastTappedId);
+    const preview = line ? (line.text.slice(0,15)||(line.text||'')) : '';
+    tapStatus.textContent = `■ タップ：終了時刻を記録「${preview || '?'}」`;
+    btnTap.textContent = '■ 終了タップ';
+    btnTap.className = 'ending';
+  } else if(nextLine){
+    const preview = nextLine.text ? nextLine.text.slice(0,15) : '（空）';
+    tapStatus.textContent = `● タップ：「${preview}」の開始時刻を記録`;
+    btnTap.textContent = '● 開始タップ';
+    btnTap.className = '';
+    btnTap.style.background='var(--accent)'; btnTap.style.color='#111'; btnTap.style.borderColor='var(--accent)';
+  } else {
+    tapStatus.textContent = `全行のタイミングを記録済み（${lines.length}行）`;
+    btnTap.textContent = '● タップ（開始）';
+    btnTap.className = '';
+  }
+  btnUndo.disabled = lastTappedId === null;
+}
+
+btnTap.onclick = ()=>{
+  if(!mediaLoaded) return;
+  const t = currentTime();
+
+  if(tapAwaitingEnd){
+    // 終了タップ
+    const line = lines.find(l=>l.id===lastTappedId);
+    console.log('[tap end] lastTappedId='+lastTappedId+' found='+!!line+' t='+t);
+    if(line){
+      line.end = parseFloat(t.toFixed(2));
+    } else {
+      // lastTappedId が見つからない場合は最後の行に終了時刻をセット
+      const last = lines[lines.length-1];
+      if(last && last.start !== null) last.end = parseFloat(t.toFixed(2));
+    }
+    tapAwaitingEnd = false;
+    lastTappedId = null;
+    renderList();
+    updateTapStatus();
+    return;
+  }
+
+  // 開始タップ
+  let line = lines[tapIndex];
+  if(!line){
+    // 行がなければ自動追加
+    line = {id:uid(), start:null, end:null, text:''};
+    lines.push(line);
+  }
+  line.start = parseFloat(t.toFixed(2));
+  line.end = null;
+  lastTappedId = line.id;
+  tapAwaitingEnd = true;
+  tapIndex++;
+  renderList();
+  updateTapStatus();
+};
+
+// 終了時刻セット
+btnSetEnd.onclick = ()=>{
+  const line = lines.find(l=>l.id===lastTappedId);
+  if(!line) return;
+  line.end = parseFloat(currentTime().toFixed(2));
+  tapAwaitingEnd = false;
+  renderList();
+  updateTapStatus();
+};
+
+btnAddBlank.onclick = ()=>{
+  const line = {id:uid(), start:null, end:null, text:''};
+  lines.push(line);
+  renderList();
+  updateTapStatus();
+  // 追加した行のテキスト欄にフォーカス
+  setTimeout(()=>{
+    const rows = document.querySelectorAll('.lyric-row');
+    const last = rows[rows.length-1];
+    if(last) last.querySelector('input')?.focus();
+  },0);
+};
+
+btnUndo.onclick = ()=>{
+  const line = lines.find(l=>l.id===lastTappedId);
+  if(!line) return;
+  line.start = null; line.end = null;
+  tapIndex = Math.max(0, tapIndex-1);
+  tapAwaitingEnd = false;
+  lastTappedId = null;
+  renderList();
+  updateTapStatus();
+};
+
+document.getElementById('btn-add-line').onclick = ()=>{
+  const line = {id:uid(), start:null, end:null, text:''};
+  lines.push(line);
+  renderList();
+  updateTapStatus();
+  setTimeout(()=>{
+    const rows = document.querySelectorAll('.lyric-row');
+    const last = rows[rows.length-1];
+    if(last) last.querySelector('input')?.focus();
+  },0);
+};
+
+// ── リスト描画 ────────────────────────────────────────
+function renderList(){
+  const list = document.getElementById('lyrics-list');
+  const empty = document.getElementById('empty-state');
+
+  if(!empty){ return; }  // 念のためnullチェック
+  if(lines.length===0){
+    empty.style.display='flex';
+    list.innerHTML='';
+    document.getElementById('lyrics-count').textContent='0 行';
+    return;
+  }
+  empty.style.display='none';
+  document.getElementById('lyrics-count').textContent=`${lines.length} 行`;
+
+  list.innerHTML='';
+  lines.forEach((line,i)=>{
+    const row = document.createElement('div');
+    row.className='lyric-row';
+    row.dataset.id = line.id;
+
+    // 時刻表示
+    const timeSpan = document.createElement('div');
+    timeSpan.className='lr-time';
+    timeSpan.title='クリックでシーク';
+    if(line.start!==null){
+      timeSpan.textContent = '['+fmtLRC(line.start)+']';
+      timeSpan.onclick = ()=>{
+        if(!mediaLoaded) return;
+        mediaEl().currentTime = line.start;
+        timecode.textContent = fmtDisp(line.start);
+        seekBar.value = duration()>0 ? Math.round(line.start/duration()*1000) : 0;
+      };
+    } else {
+      timeSpan.textContent = '[--:--.-]';
+      timeSpan.style.color='var(--muted-2)';
+    }
+    row.appendChild(timeSpan);
+
+    // テキスト入力
+    const textDiv = document.createElement('div');
+    textDiv.className='lr-text';
+    const inp = document.createElement('input');
+    inp.type='text'; inp.value=line.text; inp.placeholder=`${i+1}行目の歌詞`;
+    inp.oninput = e=>{ line.text=e.target.value; };
+    inp.onkeydown = e=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        // 次の行のinputへフォーカス
+        const rows = document.querySelectorAll('.lyric-row');
+        const nextRow = rows[i+1];
+        if(nextRow) nextRow.querySelector('input')?.focus();
+        else document.getElementById('btn-add-line').click();
+      }
+    };
+    textDiv.appendChild(inp);
+    row.appendChild(textDiv);
+
+    // 終了時刻（小さく）
+    if(line.end!==null){
+      const endSpan = document.createElement('div');
+      endSpan.style.cssText='font-size:10px;color:var(--muted-2);font-family:var(--mono);flex-shrink:0;';
+      endSpan.textContent = '~'+fmtLRC(line.end);
+      row.appendChild(endSpan);
+    }
+
+    // 削除
+    const delBtn = document.createElement('button');
+    delBtn.className='lr-del'; delBtn.textContent='✕';
+    delBtn.onclick = ()=>{
+      lines = lines.filter(l=>l.id!==line.id);
+      if(tapIndex > i) tapIndex--;
+      if(lastTappedId===line.id){ lastTappedId=null; tapAwaitingEnd=false; }
+      renderList(); updateTapStatus();
+    };
+    row.appendChild(delBtn);
+
+    list.appendChild(row);
+  });
+}
+
+function sortByTime(){
+  lines.sort((a,b)=>{
+    if(a.start===null && b.start===null) return 0;
+    if(a.start===null) return 1;
+    if(b.start===null) return -1;
+    return a.start - b.start;
+  });
+  tapIndex = lines.filter(l=>l.start!==null).length;
+  renderList(); updateTapStatus();
+}
+
+function clearAll(){
+  if(lines.length>0 && !confirm('全ての歌詞行を削除しますか？')) return;
+  lines=[]; tapIndex=0; lastTappedId=null; tapAwaitingEnd=false;
+  renderList(); updateTapStatus();
+}
+
+// ── lrclib.net 検索 ──────────────────────────────────
+document.getElementById('btn-search').onclick = async ()=>{
+  const artist = document.getElementById('search-artist').value.trim();
+  const title  = document.getElementById('search-title').value.trim();
+  if(!artist && !title){ alert('アーティスト名または曲名を入力してください'); return; }
+  const btn = document.getElementById('btn-search');
+  btn.disabled=true; btn.textContent='検索中…';
+  document.getElementById('search-results').innerHTML='';
+  document.getElementById('search-empty').style.display='none';
+  try{
+    const params = new URLSearchParams();
+    if(artist) params.set('artist_name', artist);
+    if(title)  params.set('track_name', title);
+    const res = await fetch('https://lrclib.net/api/search?'+params, {
+      headers:{'Lrclib-Client':'LRC-Maker-Tool/1.0'}
+    });
+    const data = await res.json();
+    if(!data || data.length===0){
+      document.getElementById('search-empty').style.display='block'; return;
+    }
+    const results = document.getElementById('search-results');
+    data.slice(0,10).forEach(item=>{
+      const div = document.createElement('div');
+      div.className='search-item';
+      const hasSynced = !!item.syncedLyrics;
+      div.innerHTML=`<div class="si-title">${escH(item.trackName)}<span class="si-badge">${hasSynced?'LRC':'テキストのみ'}</span></div><div class="si-artist">${escH(item.artistName)}${item.albumName?' — '+escH(item.albumName):''}</div>`;
+      div.onclick = ()=> importFromLrclib(item);
+      results.appendChild(div);
+    });
+  }catch(e){
+    alert('検索に失敗しました。通信環境を確認してください。');
+  }finally{
+    btn.disabled=false; btn.textContent='検索';
+  }
+};
+
+document.getElementById('search-artist').onkeydown =
+document.getElementById('search-title').onkeydown = e=>{
+  if(e.key==='Enter') document.getElementById('btn-search').click();
+};
+
+function importFromLrclib(item){
+  if(!item.syncedLyrics){
+    if(!confirm('タイムスタンプなしの歌詞テキストのみ取得できます。テキストとして読み込みますか？')) return;
+    const plain = item.plainLyrics||'';
+    lines = plain.split('\n').filter(l=>l.trim()).map(text=>({id:uid(),start:null,end:null,text}));
+    tapIndex=0; lastTappedId=null; tapAwaitingEnd=false;
+    renderList(); updateTapStatus();
+    return;
+  }
+  if(lines.length>0 && !confirm('現在の歌詞をクリアして読み込みますか？')) return;
+  const parsed = parseLRC(item.syncedLyrics);
+  lines = parsed; tapIndex=parsed.length; lastTappedId=null; tapAwaitingEnd=false;
+  renderList(); updateTapStatus();
+}
+
+// ── LRC パース ────────────────────────────────────────
+function parseLRC(text){
+  const result=[];
+  const rawLines = text.split('\n');
+  const timed=[];
+  for(const line of rawLines){
+    const m = line.match(/^\[(\d+:\d+\.\d+)\](.*)/);
+    if(!m) continue;
+    const t = parseLRCTime(m[1]);
+    if(t===null) continue;
+    const txt = m[2].trim();
+    if(txt) timed.push({t, txt});
+  }
+  for(let i=0;i<timed.length;i++){
+    const t0=timed[i].t;
+    const t1=timed[i+1]?.t??null;
+    result.push({id:uid(), start:parseFloat(t0.toFixed(2)), end:t1!==null?parseFloat(t1.toFixed(2)):null, text:timed[i].txt});
+  }
+  return result;
+}
+
+// ── LRC読み込み ───────────────────────────────────────
+document.getElementById('btn-import-lrc').onclick = ()=>document.getElementById('lrc-file-input').click();
+document.getElementById('lrc-file-input').onchange = e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    if(lines.length>0 && !confirm('現在の歌詞をクリアして読み込みますか？')) return;
+    const parsed=parseLRC(reader.result);
+    if(parsed.length===0){ alert('LRCファイルの解析に失敗しました'); return; }
+    lines=parsed; tapIndex=parsed.length; lastTappedId=null; tapAwaitingEnd=false;
+    renderList(); updateTapStatus();
+  };
+  reader.readAsText(f);
+  e.target.value='';
+};
+
+// ── LRC書き出し ───────────────────────────────────────
+document.getElementById('btn-export').onclick = ()=>{
+  if(lines.length===0){ alert('歌詞が入力されていません'); return; }
+  document.getElementById('export-modal').classList.add('show');
+};
+function closeModal(){ document.getElementById('export-modal').classList.remove('show'); }
+
+function doExport(){
+  const title  = document.getElementById('exp-title').value.trim();
+  const artist = document.getElementById('exp-artist').value.trim();
+  let   fname  = document.getElementById('exp-filename').value.trim()||'output';
+  fname = fname.replace(/[\\/:*?"<>|]/g,'_');
+
+  // 時刻順にソートしてから書き出し
+  const sorted = [...lines].sort((a,b)=>{
+    if(a.start===null) return 1;
+    if(b.start===null) return -1;
+    return a.start-b.start;
+  });
+
+  const hdr=[];
+  if(title)  hdr.push(`[ti:${title}]`);
+  if(artist) hdr.push(`[ar:${artist}]`);
+  hdr.push(`[by:LRCメーカー]`);
+
+  const body = sorted
+    .filter(l=>l.start!==null && l.text.trim())
+    .map(l=>`[${fmtLRC(l.start)}]${l.text}`);
+
+  const lrcText = [...hdr, ...body].join('\n')+'\n';
+  const blob = new Blob([lrcText],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=fname+'.lrc';
+  a.click();
+  closeModal();
+}
+
+// ── ユーティリティ ────────────────────────────────────
+function escH(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// 初期化
+renderList();
+updateTapStatus();
+</script>
+</body>
+</html>
