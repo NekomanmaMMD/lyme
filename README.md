@@ -43,12 +43,6 @@
 | `LyME_Manual.pdf` | 動作仕様・セキュリティガイド |
 | `LICENSE.txt` | GPLv3ライセンス |
 
-### 初回セットアップ
-
-1. ZIPを解凍する
-2. `build.bat` をダブルクリック（Pythonが必要・自動で管理者権限を要求）
-3. `dist/` フォルダに `start.exe` と `ffmpeg.exe` が自動生成される
-4. `dist/` フォルダの中身を使用する
 
 > ⚠️ Pythonがインストールされていない場合は [python.org](https://www.python.org/downloads/) からインストールしてください。
 
